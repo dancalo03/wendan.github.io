@@ -202,6 +202,10 @@ html{font-size:14.5px}
 .head.hero h1{display:flex;align-items:center;justify-content:center;gap:.3em;font-size:3.3rem;line-height:1.1}
 .head.hero h1 svg{width:.85em;height:.85em;fill:#bfe6ff;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .head.hero p{color:#dff0ff;font-size:1.6rem}
+#app{box-sizing:border-box;min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#app.menu{display:flex;flex-direction:column;justify-content:center;padding-bottom:18px}
+.card{width:min(100%,260px);margin:0 auto 14px;padding:13px 16px;text-align:center;border-radius:14px;font-size:1.7rem}
+.card small{margin-top:.1em;font-size:1.1rem}
 </style></head><body>
 <div class="collage" id="collage" aria-hidden="true"></div><div class="veil"></div>
 <div class="petals" id="petals" aria-hidden="true"></div>
@@ -225,16 +229,16 @@ html{font-size:14.5px}
 <main class="letter-wrap"><article class="letter"></article><button class="again" id="again" type="button">Volver a ver el sobre</button></main></template>
 <script>(function(){
 var $=function(s){return document.querySelector(s)},B=document.body,app=$('#app'),A=$('#bgm'),
-months=[],cartas=[],tracks=[],state='closed',resume=false,tms=[],ci=0,cm=null,tx=0,
+months=[],cartas=[],tracks=[],state='closed',lN=0,resume=false,tms=[],ci=0,cm=null,tx=0,
 HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>';
 function days(){var t=new Date();return Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2026,8,5))/864e5)}
 function J(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
 var bgKey='',bgAll=[],bgMes={};
-function setBg(list,key){if(key===bgKey||!list.length)return;bgKey=key;var PH=list.slice().sort(function(){return Math.random()-.5}),C=$('#collage'),size=Math.ceil(Math.hypot(innerWidth,innerHeight)*1.1),W=Math.round(Math.max(170,size/6)),hs=[1.3,.95,1.55,1.1],cols=Math.ceil(size/(W+14)),per=Math.ceil(size/(W*1.2))+2;
+function setBg(list,key){if(key===bgKey||!list.length)return;bgKey=key;var PH=list.slice().sort(function(){return Math.random()-.5}),C=document.createElement('div'),old=document.querySelector('.collage'),size=Math.ceil(Math.hypot(innerWidth,innerHeight)*1.1),W=Math.round(Math.max(170,size/6)),hs=[1.3,.95,1.55,1.1],cols=Math.ceil(size/(W+14)),per=Math.ceil(size/(W*1.2))+2;
 C.innerHTML='';C.style.width=C.style.height=size+'px';
 for(var c=0;c<cols;c++){var col=document.createElement('div');col.className='col';col.style.width=W+'px';col.style.animationDuration=(80+((c*3)%5)*18)+'s';if(c%2)col.style.animationDirection='reverse';
 for(var r=0;r<2;r++)for(var k=0;k<per;k++){var im=document.createElement('img');im.alt='';im.src=PH[(c*5+k*7)%PH.length];im.style.height=Math.round(W*hs[(c+k)%4])+'px';col.appendChild(im)}
-C.appendChild(col)}}
+C.appendChild(col)}C.className='collage';document.body.insertBefore(C,$('.veil'));if(old)setTimeout(function(){old.remove()},1900)}
 (function(){var P=$('#petals');for(var i=0;i<18;i++){var e=document.createElement('i');e.className='petal';e.style.cssText='--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+(10+Math.random()*9).toFixed(1)+'px;--d:'+(9+Math.random()*8).toFixed(1)+'s;--dl:-'+(Math.random()*16).toFixed(1)+'s;--sw:'+((Math.random()<.5?-1:1)*(20+Math.random()*30)).toFixed(0)+'px';P.appendChild(e)}})();
 /* musica */
 function pick(){return tracks.length?Math.floor(Math.random()*tracks.length):-1}
@@ -258,19 +262,19 @@ lb.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:t
 lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)show(ci+(d<0?1:-1))},{passive:true});
 /* vistas */
 function top(t,h){return '<nav class="top"><a href="'+h+'" aria-label="Volver">‹</a><span>'+t+'</span></nav>'}
-function menu(){app.className='';app.innerHTML='<div class="head hero"><h1>Para Meny '+HEART+'</h1><p>'+days()+' días juntos</p></div><a class="card" href="#/album">📷 Álbum<small>Nuestros recuerdos, mes por mes</small></a><a class="card" href="#/cartas">💌 Cartas<small>Todas mis cartas para ti</small></a>'}
+function menu(){app.className='menu';app.innerHTML='<div class="head hero"><h1>Para Meny '+HEART+'</h1><p>'+days()+' días juntos</p></div><a class="card" href="#/album">📷 Álbum<small>Nuestros recuerdos, mes por mes</small></a><a class="card" href="#/cartas">💌 Cartas<small>Todas mis cartas para ti</small></a>'}
 function album(){app.className='';app.innerHTML=top('Álbum','#/')+'<div class="mgrid">'+months.map(function(m){var v=m.items.filter(function(x){return x.v}).length,f=m.items.length-v,c=m.items[0];return '<a class="mcard" href="#/album/'+m.id+'" style="background-image:url('+(c.f||c.p)+')"><span>'+m.name+'<small>'+f+' fotos'+(v?' · '+v+(v>1?' videos':' video'):'')+'</small></span></a>'}).join('')+'</div>'}
 function month(id){cm=months.filter(function(m){return m.id===id})[0];if(!cm)return album();app.className='';
 app.innerHTML=top(cm.name,'#/album')+'<div class="grid">'+cm.items.map(function(x,i){return '<button class="th'+(x.v?' v':'')+'" data-i="'+i+'"><img loading="lazy" alt="" src="'+(x.f||x.p)+'"></button>'}).join('')+'</div>';
 [].forEach.call(app.querySelectorAll('.th'),function(b){b.onclick=function(){lb.hidden=false;B.classList.add('lock');show(+b.dataset.i)}})}
 function cartasV(){app.className='';var l=cartas.slice().sort(function(a,b){return b.id<a.id?-1:1}),n=l[0].id;
 app.innerHTML=top('Cartas','#/')+'<div class="lgrid">'+l.map(function(c){return '<a class="li" href="#/cartas/'+c.id+'"><i class="env"></i>'+(c.id===n?'<em>Más reciente!</em>':'')+'<span>'+c.fecha+'</span></a>'}).join('')+'</div>'}
-function count(){if(state!=='read'||!$('#n'))return;var N=days(),t0=null,n=$('#n');function step(ts){if(t0===null)t0=ts;var k=Math.min((ts-t0)/1400,1);n.textContent=Math.round(N*(1-Math.pow(1-k,3)));if(k<1&&state==='read')requestAnimationFrame(step)}requestAnimationFrame(step)}
+function count(){if(state!=='read'||!$('#n'))return;var N=lN,t0=null,n=$('#n');function step(ts){if(t0===null)t0=ts;var k=Math.min((ts-t0)/1400,1);n.textContent=Math.round(N*(1-Math.pow(1-k,3)));if(k<1&&state==='read')requestAnimationFrame(step)}requestAnimationFrame(step)}
 function tm(f,t){tms.push(setTimeout(f,t))}
 function openL(){if(state!=='closed')return;state='opening';B.classList.add('open');
 tm(function(){B.classList.add('flap-back')},450);tm(function(){B.classList.add('rise')},1300);
 tm(function(){state='read';B.classList.add('read');B.classList.remove('lock');window.scrollTo(0,0);tm(count,3100)},2700)}
-function letter(id){var c0=cartas.filter(function(c){return c.id===id})[0]||{},ms=Object.keys(bgMes).sort(),mm=(c0.mes&&bgMes[c0.mes])?c0.mes:ms[ms.length-1];setBg(bgMes[mm]||bgAll,mm||'all');app.className='lv';app.innerHTML='';app.appendChild($('#tplL').content.cloneNode(true));B.classList.add('lock');state='closed';
+function letter(id){var p=id.split('-');lN=Math.max(0,Math.round((Date.UTC(+p[0],p[1]-1,+p[2])-Date.UTC(2026,8,5))/864e5));var c0=cartas.filter(function(c){return c.id===id})[0]||{},ms=Object.keys(bgMes).sort(),mm=(c0.mes&&bgMes[c0.mes])?c0.mes:ms[ms.length-1];setBg(bgMes[mm]||bgAll,mm||'all');app.className='lv';app.innerHTML='';app.appendChild($('#tplL').content.cloneNode(true));B.classList.add('lock');state='closed';
 fetch('cartas/'+id+'.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){var L=$('.letter');
 L.innerHTML=h+'<div class="rule end">'+HEART+'</div><div class="days"><b id="n">0</b><span>días juntos 💗</span><small>desde el 05.09.2026</small></div>';
 [].forEach.call(L.children,function(e,i){e.style.setProperty('--i',i)})}).catch(function(){$('.letter').textContent='No encontré esta carta.'});
